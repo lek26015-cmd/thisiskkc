@@ -1,0 +1,24 @@
+{
+  "name": "Thisiskkc — ขอนแก่น เที่ยวไหนดี",
+  "short_name": "Thisiskkc",
+  "description": "คู่มือคนมาเยือนขอนแก่น ครบ 20 อำเภอ ที่พัก แผนที่คาเฟ่ และแพลนเที่ยว",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#12315B",
+  "theme_color": "#12315B",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

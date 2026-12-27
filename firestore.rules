@@ -1,0 +1,404 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Thisiskkc - Khon Kaen Travel Guide)
+// ===============================================================
+//
+// Collection: users
+// Document ID: {uid} (Firebase Auth UID)
+// Fields:
+//   - uid: string (optional, immutable, must equal {uid} if present)
+//   - name: string (required, 1..120 chars) - Display name
+//   - email: string (required, 0..254 chars, valid email if non-empty) - PII
+//   - provider: string (required, 1..50 chars, immutable for owner) - Auth provider
+//   - role: string (required, enum: 'visitor' | 'partner' | 'admin')
+//       * Non-admin owner may only create/update with 'visitor' or 'partner'
+//       * Only admin may assign or modify 'admin' role
+//   - photoURL: string (optional, 0..500 chars, valid URL if non-empty)
+//   - savedStays: list (optional, max 200 items) - Saved hotel IDs
+//   - savedEvents: list (optional, max 200 items) - Saved event IDs
+//   - createdAt: timestamp or string (optional, immutable for owner, max 64 chars if string)
+//   - updatedAt: timestamp or string (optional, max 64 chars if string)
+//
+// Collection: pendingSubmissions (Moderation Queue)
+// Document ID: auto-generated or client ID
+// Fields:
+//   - id: string (optional, 1..120 chars)
+//   - kind: string (required, immutable, enum: 'cafe' | 'trip' | 'review' | 'job' | 'ad')
+//       * kind == 'ad' requires submitter to have role == 'partner' or be admin
+//   - status: string (required, 'pending' on create; 'pending' | 'approved' | 'rejected' on admin update)
+//   - submittedByUid: string (required, immutable, must equal request.auth.uid on create)
+//   - submittedBy: string (optional, 0..120 chars)
+//   - submittedEmail: string (optional, 0..254 chars, valid email if non-empty)
+//   - submittedAt: timestamp or string (optional, max 64 chars if string)
+//   - createdAt: timestamp or string (optional, immutable, max 64 chars if string)
+//   - updatedAt: timestamp or string (optional, max 64 chars if string)
+//   - data: map (required, 1..40 keys; may contain compressed base64 banner artwork/slip strings)
+//
+// Public Approved Collections (Public read; Admin-only create/update/delete):
+//   - cafes/{id}: Khon Kaen cafes (required: name, zone)
+//   - trips/{id}: Khon Kaen itineraries (required: label)
+//   - approvedAds/{id}: Approved ad banners (required: slotId, brandName)
+//   - stayReviews/{id}: Approved hotel reviews (required: stayId, rating, comment)
+//   - jobs/{id}: Approved local jobs (required: title, company)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      // Bootstrap project owner email OR user document with role == 'admin'.
+      // Note: Once Google-only or verified-email auth is strictly enforced for the owner,
+      // add `&& request.auth.token.email_verified == true` to the email check.
+      return isAuthenticated() && (
+        request.auth.token.email == 'lek.26015@gmail.com' ||
+        (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        )
+      );
+    }
+
+    function isPartner() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'partner';
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidEmailOrEmpty(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        (email.size() == 0 || isValidEmail(email));
+    }
+
+    function isValidUrlOrEmpty(url, maxLen) {
+      return url is string &&
+        url.size() <= maxLen &&
+        (url.size() == 0 || url.matches("^https://.*") || url.matches("^http://.*") || url.matches("^/.*"));
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        (data[field] is string && data[field].size() >= minLen && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalTimestampOrString(data, field) {
+      return !(field in data) ||
+        (data[field] is timestamp) ||
+        (data[field] is string && data[field].size() <= 64);
+    }
+
+    function isValidOptionalList(data, field, maxSize) {
+      return !(field in data) ||
+        (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || (data[field] is bool);
+    }
+
+    function isValidOptionalNumberRange(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isValidOptionalRating(data, field) {
+      return !(field in data) ||
+        (data[field] is number && data[field] >= 0 && data[field] <= 5) ||
+        (data[field] is string && data[field].size() >= 1 && data[field].size() <= 10);
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update rules)
+    // ===============================================================
+
+    function isValidUser(data, uid) {
+      return hasOnlyAllowedFields([
+          'uid', 'name', 'email', 'provider', 'role',
+          'photoURL', 'savedStays', 'savedEvents', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['name', 'email', 'provider', 'role']) &&
+        (!('uid' in data) || (data.uid is string && data.uid == uid)) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        isValidEmailOrEmpty(data.email) &&
+        data.provider is string && data.provider.size() >= 1 && data.provider.size() <= 50 &&
+        data.role in ['visitor', 'partner', 'admin'] &&
+        (!('photoURL' in data) || isValidUrlOrEmpty(data.photoURL, 500)) &&
+        isValidOptionalList(data, 'savedStays', 200) &&
+        isValidOptionalList(data, 'savedEvents', 200) &&
+        isValidOptionalTimestampOrString(data, 'createdAt') &&
+        isValidOptionalTimestampOrString(data, 'updatedAt');
+    }
+
+    function isValidPendingSubmissionBase(data) {
+      return hasOnlyAllowedFields([
+          'id', 'kind', 'status', 'submittedByUid', 'submittedBy',
+          'submittedEmail', 'submittedAt', 'createdAt', 'updatedAt', 'data'
+        ]) &&
+        hasRequiredFields(['kind', 'status', 'submittedByUid', 'data']) &&
+        isValidOptionalString(data, 'id', 1, 120) &&
+        data.kind in ['cafe', 'trip', 'review', 'job', 'ad'] &&
+        data.submittedByUid is string && data.submittedByUid.size() >= 1 && data.submittedByUid.size() <= 128 &&
+        isValidOptionalString(data, 'submittedBy', 0, 120) &&
+        (!('submittedEmail' in data) || isValidEmailOrEmpty(data.submittedEmail)) &&
+        isValidOptionalTimestampOrString(data, 'submittedAt') &&
+        isValidOptionalTimestampOrString(data, 'createdAt') &&
+        isValidOptionalTimestampOrString(data, 'updatedAt') &&
+        data.data is map && data.data.size() >= 1 && data.data.size() <= 40;
+    }
+
+    function isValidPendingSubmissionCreate(data) {
+      return isValidPendingSubmissionBase(data) &&
+        data.submittedByUid == request.auth.uid &&
+        data.status == 'pending' &&
+        (data.kind != 'ad' || isPartner() || isAdmin());
+    }
+
+    function isValidPendingSubmissionUpdate(data) {
+      return isValidPendingSubmissionBase(data) &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        data.submittedByUid == resource.data.submittedByUid &&
+        data.kind == resource.data.kind &&
+        (!('createdAt' in resource.data) || data.createdAt == resource.data.createdAt);
+    }
+
+    function isValidCafe(data) {
+      return hasOnlyAllowedFields([
+          'id', 'name', 'zone', 'hours', 'signature', 'tags', 'rating',
+          'lat', 'lng', 'image', 'mapsUrl', 'isCustom',
+          'approvedAt', 'createdAt', 'updatedAt', 'submittedBy', 'submittedByUid'
+        ]) &&
+        hasRequiredFields(['name', 'zone']) &&
+        isValidOptionalString(data, 'id', 1, 120) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 150 &&
+        data.zone is string && data.zone.size() >= 1 && data.zone.size() <= 100 &&
+        isValidOptionalString(data, 'hours', 0, 120) &&
+        isValidOptionalString(data, 'signature', 0, 300) &&
+        isValidOptionalList(data, 'tags', 20) &&
+        isValidOptionalRating(data, 'rating') &&
+        isValidOptionalNumberRange(data, 'lat', -90, 90) &&
+        isValidOptionalNumberRange(data, 'lng', -180, 180) &&
+        isValidOptionalString(data, 'image', 0, 500000) &&
+        (!('mapsUrl' in data) || isValidUrlOrEmpty(data.mapsUrl, 500)) &&
+        isValidOptionalBool(data, 'isCustom') &&
+        isValidOptionalTimestampOrString(data, 'approvedAt') &&
+        isValidOptionalTimestampOrString(data, 'createdAt') &&
+        isValidOptionalTimestampOrString(data, 'updatedAt') &&
+        isValidOptionalString(data, 'submittedBy', 0, 120) &&
+        isValidOptionalString(data, 'submittedByUid', 0, 128);
+    }
+
+    function isValidTrip(data) {
+      return hasOnlyAllowedFields([
+          'id', 'label', 'tag', 'duration', 'summary', 'recommendedStayId',
+          'stops', 'author', 'isCustom',
+          'approvedAt', 'createdAt', 'updatedAt', 'submittedBy', 'submittedByUid'
+        ]) &&
+        hasRequiredFields(['label']) &&
+        isValidOptionalString(data, 'id', 1, 120) &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 150 &&
+        isValidOptionalString(data, 'tag', 0, 100) &&
+        isValidOptionalString(data, 'duration', 0, 120) &&
+        isValidOptionalString(data, 'summary', 0, 1000) &&
+        isValidOptionalString(data, 'recommendedStayId', 0, 120) &&
+        isValidOptionalList(data, 'stops', 30) &&
+        isValidOptionalString(data, 'author', 0, 120) &&
+        isValidOptionalBool(data, 'isCustom') &&
+        isValidOptionalTimestampOrString(data, 'approvedAt') &&
+        isValidOptionalTimestampOrString(data, 'createdAt') &&
+        isValidOptionalTimestampOrString(data, 'updatedAt') &&
+        isValidOptionalString(data, 'submittedBy', 0, 120) &&
+        isValidOptionalString(data, 'submittedByUid', 0, 128);
+    }
+
+    function isValidApprovedAd(data) {
+      return hasOnlyAllowedFields([
+          'id', 'slotId', 'slotName', 'desktopSize', 'mobileSize', 'durationLabel',
+          'amount', 'brandName', 'headline', 'subtext', 'ctaLabel',
+          'copyByLang', 'imagesByLang', 'hasCustomArtwork', 'targetUrl',
+          'transferRef', 'slipName', 'slipPreview', 'bgImage', 'status',
+          'approvedAt', 'createdAt', 'updatedAt', 'submittedBy', 'submittedByUid'
+        ]) &&
+        hasRequiredFields(['slotId', 'brandName']) &&
+        isValidOptionalString(data, 'id', 1, 120) &&
+        data.slotId is string && data.slotId.size() >= 1 && data.slotId.size() <= 80 &&
+        data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 150 &&
+        isValidOptionalString(data, 'slotName', 0, 150) &&
+        isValidOptionalString(data, 'desktopSize', 0, 60) &&
+        isValidOptionalString(data, 'mobileSize', 0, 60) &&
+        isValidOptionalString(data, 'durationLabel', 0, 80) &&
+        isValidOptionalNumberRange(data, 'amount', 0, 10000000) &&
+        isValidOptionalString(data, 'headline', 0, 300) &&
+        isValidOptionalString(data, 'subtext', 0, 600) &&
+        isValidOptionalString(data, 'ctaLabel', 0, 80) &&
+        (!('copyByLang' in data) || (data.copyByLang is map && data.copyByLang.size() <= 10)) &&
+        (!('imagesByLang' in data) || (data.imagesByLang is map && data.imagesByLang.size() <= 10)) &&
+        isValidOptionalBool(data, 'hasCustomArtwork') &&
+        (!('targetUrl' in data) || isValidUrlOrEmpty(data.targetUrl, 1000)) &&
+        isValidOptionalString(data, 'transferRef', 0, 200) &&
+        isValidOptionalString(data, 'slipName', 0, 200) &&
+        isValidOptionalString(data, 'slipPreview', 0, 800000) &&
+        isValidOptionalString(data, 'bgImage', 0, 1000) &&
+        (!('status' in data) || data.status == 'approved') &&
+        isValidOptionalTimestampOrString(data, 'approvedAt') &&
+        isValidOptionalTimestampOrString(data, 'createdAt') &&
+        isValidOptionalTimestampOrString(data, 'updatedAt') &&
+        isValidOptionalString(data, 'submittedBy', 0, 120) &&
+        isValidOptionalString(data, 'submittedByUid', 0, 128);
+    }
+
+    function isValidStayReview(data) {
+      return hasOnlyAllowedFields([
+          'id', 'stayId', 'stayName', 'author', 'rating', 'tripType', 'comment', 'date',
+          'approvedAt', 'createdAt', 'updatedAt', 'submittedBy', 'submittedByUid'
+        ]) &&
+        hasRequiredFields(['stayId', 'rating', 'comment']) &&
+        isValidOptionalString(data, 'id', 1, 120) &&
+        data.stayId is string && data.stayId.size() >= 1 && data.stayId.size() <= 100 &&
+        isValidOptionalString(data, 'stayName', 0, 150) &&
+        isValidOptionalString(data, 'author', 0, 120) &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        isValidOptionalString(data, 'tripType', 0, 100) &&
+        data.comment is string && data.comment.size() >= 1 && data.comment.size() <= 2000 &&
+        isValidOptionalString(data, 'date', 0, 64) &&
+        isValidOptionalTimestampOrString(data, 'approvedAt') &&
+        isValidOptionalTimestampOrString(data, 'createdAt') &&
+        isValidOptionalTimestampOrString(data, 'updatedAt') &&
+        isValidOptionalString(data, 'submittedBy', 0, 120) &&
+        isValidOptionalString(data, 'submittedByUid', 0, 128);
+    }
+
+    function isValidJob(data) {
+      return hasOnlyAllowedFields([
+          'id', 'day', 'month', 'title', 'company', 'verified', 'featured',
+          'zone', 'type', 'salaryMin', 'salaryText', 'tags', 'description', 'contact',
+          'approvedAt', 'createdAt', 'updatedAt', 'submittedBy', 'submittedByUid'
+        ]) &&
+        hasRequiredFields(['title', 'company']) &&
+        isValidOptionalString(data, 'id', 1, 120) &&
+        isValidOptionalString(data, 'day', 0, 30) &&
+        isValidOptionalString(data, 'month', 0, 30) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 150 &&
+        data.company is string && data.company.size() >= 1 && data.company.size() <= 150 &&
+        isValidOptionalBool(data, 'verified') &&
+        isValidOptionalBool(data, 'featured') &&
+        isValidOptionalString(data, 'zone', 0, 100) &&
+        isValidOptionalString(data, 'type', 0, 80) &&
+        isValidOptionalNumberRange(data, 'salaryMin', 0, 10000000) &&
+        isValidOptionalString(data, 'salaryText', 0, 100) &&
+        isValidOptionalList(data, 'tags', 20) &&
+        isValidOptionalString(data, 'description', 0, 3000) &&
+        isValidOptionalString(data, 'contact', 0, 300) &&
+        isValidOptionalTimestampOrString(data, 'approvedAt') &&
+        isValidOptionalTimestampOrString(data, 'createdAt') &&
+        isValidOptionalTimestampOrString(data, 'updatedAt') &&
+        isValidOptionalString(data, 'submittedBy', 0, 120) &&
+        isValidOptionalString(data, 'submittedByUid', 0, 128);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Users collection (contains PII: email)
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isValidUser(request.resource.data, uid) && (
+        (isOwner(uid) && request.resource.data.role in ['visitor', 'partner']) ||
+        isAdmin()
+      );
+
+      allow update: if isValidUser(request.resource.data, uid) && (
+        isAdmin() ||
+        (
+          isOwner(uid) &&
+          resource.data.role != 'admin' &&
+          request.resource.data.role in ['visitor', 'partner'] &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'role', 'savedStays', 'savedEvents', 'name', 'updatedAt', 'photoURL'
+          ])
+        )
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // Moderation queue for user/partner submissions (cafe, trip, review, job, ad)
+    match /pendingSubmissions/{submissionId} {
+      allow read: if isAdmin() ||
+        (isAuthenticated() && resource.data.submittedByUid == request.auth.uid);
+
+      allow create: if isAuthenticated() &&
+        isValidPendingSubmissionCreate(request.resource.data);
+
+      allow update: if isAdmin() &&
+        isValidPendingSubmissionUpdate(request.resource.data);
+
+      allow delete: if isAdmin();
+    }
+
+    // Public approved collections: public read, admin-only write
+    match /cafes/{cafeId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCafe(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /trips/{tripId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidTrip(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /approvedAds/{adId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidApprovedAd(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /stayReviews/{reviewId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidStayReview(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /jobs/{jobId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidJob(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Default deny for all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

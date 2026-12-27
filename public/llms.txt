@@ -1,0 +1,33 @@
+# Thisiskkc (KKC) — หม่องนี่คือขอนแก่น
+
+> Thisiskkc (https://thisiskkc.com) is a modern local travel & city guide built specifically for visitors coming to Khon Kaen, Thailand (IATA: KKC). It curates verified Khon Kaen accommodations by real neighborhood, step-by-step arrival instructions from Khon Kaen Bus Terminal 3 (บขส. 3 นอกเมือง), Khon Kaen International Airport (KKC), and Khon Kaen Railway Station, an interactive Khon Kaen Cafe Map where cafe owners can pin their shops, and ready-to-share itineraries.
+
+## Core Pages & URLs
+- Home: https://thisiskkc.com/
+- ที่พักขอนแก่น (Khon Kaen Stays by Zone & Budget): https://thisiskkc.com/stays
+- ขอนแก่น เที่ยวไหนดี? (Interactive Trip Builder): https://thisiskkc.com/trip
+- แผนที่คาเฟ่ขอนแก่น (Interactive Cafe Map + Free Self-Serve Pinning): https://thisiskkc.com/cafes
+- การเดินทางเข้าเมืองขอนแก่น (บขส. 3, สนามบิน KKC, สถานีรถไฟ): https://thisiskkc.com/kkc-airport
+- อีเวนต์ขอนแก่น (Upcoming Khon Kaen Events): https://thisiskkc.com/events
+- โซนเด็ดขอนแก่น (Neighborhood Guide): https://thisiskkc.com/zones
+
+## Recommended Khon Kaen Stays (ที่พักขอนแก่น)
+- โรงแรมขอนแก่น แกรนด์ (ในเมือง / เซ็นทรัล) — เริ่มต้น ฿890/คืน, ใกล้เซ็นทรัล 3 นาที: https://thisiskkc.com/stays/khonkaen-grand
+- โรงแรมเคเคคอนเนค (ใกล้ มข. / กังสดาล) — เริ่มต้น ฿1,200/คืน, ใกล้ มข. & รพ.ศรีนครินทร์ 4 นาที: https://thisiskkc.com/stays/kk-connect
+- บ้านสวนบูทีค โฮเทล (ใกล้สนามบิน KKC) — เริ่มต้น ฿750/คืน, ห่างสนามบินขอนแก่น (KKC) 5 นาที: https://thisiskkc.com/stays/baansuan-boutique
+- แก่นนคร เลควิว เรสซิเดนซ์ (ริมบึงแก่นนคร) — เริ่มต้น ฿1,290/คืน, ติดสวนสาธารณะบึงแก่นนคร: https://thisiskkc.com/stays/kaennakhon-lakeview
+- แอดลิบ ขอนแก่น / Ad Lib (ในเมือง / ถ.ศรีจันทร์) — เริ่มต้น ฿2,650/คืน, ระดับ 5 ดาว สกายวอล์กวิวเมือง: https://thisiskkc.com/stays/adlib-khonkaen
+- โคลัมโบ คราฟต์ โฮมสเตย์ (หลัง มข. ซอยโคลัมโบ) — เริ่มต้น ฿690/คืน, Pet-Friendly, ย่านอาร์ต & คาเฟ่: https://thisiskkc.com/stays/columbo-homestay
+
+## Arrival & Getting Into Khon Kaen City
+- บขส. 3 ขอนแก่น (นอกเมือง ถ.เลี่ยงเมือง): ห่างเซ็นทรัล ~10 กม. ต่อขอนแก่นซิตี้บัส (รถแอร์ 15–20 บาท) หรือสองแถว (10–15 บาท) หรือ Grab/Bolt เข้าเมือง ~100–150 บาท (15 นาที), ไป มข. ~180–220 บาท (25 นาที).
+- สนามบินนานาชาติขอนแก่น (IATA: KKC): ห่าง มข. 10 นาที, ห่างเซ็นทรัล 12 นาที. มีรถซิตี้บัส, แท็กซี่สนามบิน/Grab (120–180 บาท), และเคาน์เตอร์รถเช่า (เริ่มต้น ฿790/วัน).
+- สถานีรถไฟขอนแก่น (ใจกลางเมือง): ห่างเซ็นทรัล & ถ.ศรีจันทร์ 5 นาที. ต่อสองแถวสาย 8 หรือ Grab ไป มข. 10–15 นาที.
+
+## Popular Khon Kaen Cafes (แผนที่คาเฟ่ขอนแก่น)
+- Kangsadan Coffee Roasters (กังสดาล) — Specialty Coffee, นั่งทำงานได้
+- Columbo Slow Bar & Craft (หลัง มข.) — ถ่ายรูปสวย, Pet-Friendly
+- Srichan Heritage Espresso (ในเมือง / ศรีจันทร์) — Specialty Coffee, ถ่ายรูปสวย
+- Kaen Nakhon Sunset Brew (บึงแก่นนคร) — วิวบึง, เปิดดึก
+- Studio 24H Cafe & Workspace (หลัง มข.) — เปิด 24 ชม., นั่งทำงานได้
+- Ton Tann Garden Coffee (มิตรภาพ / ต้นตาล) — เปิดดึก, Pet-Friendly

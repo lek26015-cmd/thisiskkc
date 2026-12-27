@@ -1,0 +1,222 @@
+export const KKC_DISTRICTS = [
+  {
+    id: "mueang",
+    name: "อ.เมืองขอนแก่น",
+    enName: "Mueang Khon Kaen",
+    driveTime: "ใจกลางเมือง",
+    range: "under-1h",
+    vibe: "คาเฟ่ & แลนด์มาร์ก",
+    spots: ["พระมหาธาตุแก่นนคร (วัดหนองแวง)", "คาเฟ่ Specialty กังสดาล", "ตลาดต้นตาล"],
+    image: "/assets/hero-khonkaen.jpg",
+    mapsUrl: "https://maps.google.com/?q=Khon+Kaen+City+Thailand"
+  },
+  {
+    id: "phuphaman",
+    name: "อ.ภูผาม่าน",
+    enName: "Phu Pha Man",
+    driveTime: "1 ชม. 45 นาที",
+    range: "1-2h",
+    vibe: "ภูเขา & ธรรมชาติ",
+    spots: ["บลูลากูน ภูผาม่าน", "โฮมสเตย์วิวผาหินปูน", "ถ้ำค้างคาวภูผาม่าน"],
+    image: "/assets/hero-khonkaen.jpg",
+    mapsUrl: "https://maps.google.com/?q=Phu+Pha+Man+Khon+Kaen"
+  },
+  {
+    id: "ubonrat",
+    name: "อ.อุบลรัตน์",
+    enName: "Ubolratana",
+    driveTime: "45 นาที",
+    range: "under-1h",
+    vibe: "ภูเขา & ธรรมชาติ",
+    spots: ["เขื่อนอุบลรัตน์", "จุดชมวิวหินช้างสี", "พระพุทธบาทภูพานคำ"],
+    image: "/assets/zone-lake.jpg",
+    mapsUrl: "https://maps.google.com/?q=Ubolratana+Dam+Khon+Kaen"
+  },
+  {
+    id: "wiangkao",
+    name: "อ.เวียงเก่า",
+    enName: "Wiang Kao",
+    driveTime: "1 ชม. 15 นาที",
+    range: "1-2h",
+    vibe: "ครอบครัว & อาหาร",
+    spots: ["พิพิธภัณฑ์ไดโนเสาร์ภูเวียง", "หลุมขุดค้นไดโนเสาร์", "อุทยานแห่งชาติภูเวียง"],
+    image: "/assets/hotel-boutique.jpg",
+    mapsUrl: "https://maps.google.com/?q=Phu+Wiang+Dinosaur+Museum+Khon+Kaen"
+  },
+  {
+    id: "khaosuankwang",
+    name: "อ.เขาสวนกวาง",
+    enName: "Khao Suan Kwang",
+    driveTime: "45 นาที",
+    range: "under-1h",
+    vibe: "ครอบครัว & อาหาร",
+    spots: ["สวนสัตว์ขอนแก่น", "สกายวอล์กสวนสัตว์", "ไก่ย่างเขาสวนกวางต้นตำรับ"],
+    image: "/assets/event-food.jpg",
+    mapsUrl: "https://maps.google.com/?q=Khon+Kaen+Zoo+Khao+Suan+Kwang"
+  },
+  {
+    id: "namphong",
+    name: "อ.น้ำพอง",
+    enName: "Nam Phong",
+    driveTime: "35 นาที",
+    range: "under-1h",
+    vibe: "ไหว้พระ & วัฒนธรรม",
+    spots: ["พระธาตุขามแก่น", "คาเฟ่ริมน้ำพอง", "เขื่อนหนองหวาย"],
+    image: "/assets/zone-cafe.jpg",
+    mapsUrl: "https://maps.google.com/?q=Phra+That+Kham+Kaen+Khon+Kaen"
+  },
+  {
+    id: "chonnabot",
+    name: "อ.ชนบท",
+    enName: "Chonnabot",
+    driveTime: "55 นาที",
+    range: "under-1h",
+    vibe: "ไหว้พระ & วัฒนธรรม",
+    spots: ["หมู่บ้านผ้าไหมมัดหมี่", "ศาลาไหมไทยชนบท", "บึงกุดหล่ม"],
+    image: "/assets/event-concert.jpg",
+    mapsUrl: "https://maps.google.com/?q=Chonnabot+Khon+Kaen"
+  },
+  {
+    id: "manchakhiri",
+    name: "อ.มัญจาคีรี",
+    enName: "Mancha Khiri",
+    driveTime: "55 นาที",
+    range: "under-1h",
+    vibe: "ไหว้พระ & วัฒนธรรม",
+    spots: ["วัดอุดมคงคาคีรีเขต (หลวงปู่ผาง)", "หมู่บ้านเต่าเพ็ก", "สวนกล้วยไม้ป่าช้างกระ"],
+    image: "/assets/zone-lake.jpg",
+    mapsUrl: "https://maps.google.com/?q=Mancha+Khiri+Khon+Kaen"
+  },
+  {
+    id: "chumphae",
+    name: "อ.ชุมแพ",
+    enName: "Chum Phae",
+    driveTime: "1 ชม. 15 นาที",
+    range: "1-2h",
+    vibe: "ครอบครัว & อาหาร",
+    spots: ["เมืองโบราณโนนเมือง", "ถ้ำผาพวง", "ตลาดโต้รุ่งชุมแพ"],
+    image: "/assets/event-food.jpg",
+    mapsUrl: "https://maps.google.com/?q=Chum+Phae+Khon+Kaen"
+  },
+  {
+    id: "banphai",
+    name: "อ.บ้านไผ่",
+    enName: "Ban Phai",
+    driveTime: "40 นาที",
+    range: "under-1h",
+    vibe: "ครอบครัว & อาหาร",
+    spots: ["ย่านของฝากกุนเชียงบ้านไผ่", "วัดจันทรประสิทธิ์", "สถานีรถไฟบ้านไผ่"],
+    image: "/assets/hotel-connect.jpg",
+    mapsUrl: "https://maps.google.com/?q=Ban+Phai+Khon+Kaen"
+  },
+  {
+    id: "phon",
+    name: "อ.พล",
+    enName: "Phon",
+    driveTime: "1 ชม. 05 นาที",
+    range: "1-2h",
+    vibe: "ครอบครัว & อาหาร",
+    spots: ["ตลาดสดเมืองพล", "วัดมิ่งเมืองพลาราม", "ร้านอาหารอีสานเมืองพล"],
+    image: "/assets/event-food.jpg",
+    mapsUrl: "https://maps.google.com/?q=Phon+District+Khon+Kaen"
+  },
+  {
+    id: "kranuan",
+    name: "อ.กระนวน",
+    enName: "Kranuan",
+    driveTime: "1 ชม.",
+    range: "1-2h",
+    vibe: "ภูเขา & ธรรมชาติ",
+    spots: ["น้ำตกบ๋าหลวง", "สวนป่ากระนวน", "คาเฟ่สวนป่าริมทาง"],
+    image: "/assets/zone-lake.jpg",
+    mapsUrl: "https://maps.google.com/?q=Kranuan+Khon+Kaen"
+  },
+  {
+    id: "sichomphu",
+    name: "อ.สีชมพู",
+    enName: "Si Chomphu",
+    driveTime: "1 ชม. 30 นาที",
+    range: "1-2h",
+    vibe: "ภูเขา & ธรรมชาติ",
+    spots: ["ผาสามยอด สีชมพู", "วัดถ้ำแสงธรรม", "จุดชมวิวทุ่งนาและภูเขา"],
+    image: "/assets/hero-khonkaen.jpg",
+    mapsUrl: "https://maps.google.com/?q=Si+Chomphu+Khon+Kaen"
+  },
+  {
+    id: "nongruea",
+    name: "อ.หนองเรือ",
+    enName: "Nong Ruea",
+    driveTime: "45 นาที",
+    range: "under-1h",
+    vibe: "คาเฟ่ & แลนด์มาร์ก",
+    spots: ["อ่างเก็บน้ำห้วยยาง", "คาเฟ่วิวภูเขาหนองเรือ", "จุดพักรถเส้นภูผาม่าน"],
+    image: "/assets/zone-cafe.jpg",
+    mapsUrl: "https://maps.google.com/?q=Nong+Ruea+Khon+Kaen"
+  },
+  {
+    id: "banfang",
+    name: "อ.บ้านฝาง",
+    enName: "Ban Fang",
+    driveTime: "25 นาที",
+    range: "under-1h",
+    vibe: "คาเฟ่ & แลนด์มาร์ก",
+    spots: ["คาเฟ่ทุ่งนาใกล้เมือง", "วัดป่าบ้านฝาง", "ร้านส้มตำพื้นบ้านบ้านฝาง"],
+    image: "/assets/zone-cafe.jpg",
+    mapsUrl: "https://maps.google.com/?q=Ban+Fang+Khon+Kaen"
+  },
+  {
+    id: "phrayuen",
+    name: "อ.พระยืน",
+    enName: "Phra Yuen",
+    driveTime: "30 นาที",
+    range: "under-1h",
+    vibe: "ไหว้พระ & วัฒนธรรม",
+    spots: ["วัดพระยืนมิ่งมงคล", "รอยพระพุทธบาทจำลอง", "ชุมชนริมแม่น้ำชี"],
+    image: "/assets/hotel-grand.jpg",
+    mapsUrl: "https://maps.google.com/?q=Phra+Yuen+Khon+Kaen"
+  },
+  {
+    id: "khokphochai",
+    name: "อ.โคกโพธิ์ไชย",
+    enName: "Khok Pho Chai",
+    driveTime: "1 ชม. 10 นาที",
+    range: "1-2h",
+    vibe: "ภูเขา & ธรรมชาติ",
+    spots: ["จุดชมทะเลหมอกผาแดงภูเม็ง", "วัดป่าภูเม็ง", "เส้นทางชมวิวเขาภูเม็ง"],
+    image: "/assets/hero-khonkaen.jpg",
+    mapsUrl: "https://maps.google.com/?q=Khok+Pho+Chai+Khon+Kaen"
+  },
+  {
+    id: "phuwiang",
+    name: "อ.ภูเวียง",
+    enName: "Phu Wiang",
+    driveTime: "1 ชม. 05 นาที",
+    range: "1-2h",
+    vibe: "คาเฟ่ & แลนด์มาร์ก",
+    spots: ["อ่างเก็บน้ำภูเวียง", "คาเฟ่บ้านสวนภูเวียง", "ตลาดชุมชนภูเวียง"],
+    image: "/assets/hotel-boutique.jpg",
+    mapsUrl: "https://maps.google.com/?q=Phu+Wiang+District+Khon+Kaen"
+  },
+  {
+    id: "samsung",
+    name: "อ.ซำสูง",
+    enName: "Sam Sung",
+    driveTime: "45 นาที",
+    range: "under-1h",
+    vibe: "คาเฟ่ & แลนด์มาร์ก",
+    spots: ["สวนดอกไม้ตามฤดูกาลซำสูง", "วัดป่าซำสูง", "คาเฟ่ชนบทเงียบสงบ"],
+    image: "/assets/event-concert.jpg",
+    mapsUrl: "https://maps.google.com/?q=Sam+Sung+Khon+Kaen"
+  },
+  {
+    id: "waengyai",
+    name: "อ.แวงใหญ่",
+    enName: "Waeng Yai",
+    driveTime: "1 ชม. 15 นาที",
+    range: "1-2h",
+    vibe: "ไหว้พระ & วัฒนธรรม",
+    spots: ["สิมอีสานโบราณวัดสระทอง", "บึงแวงใหญ่", "วิถีเกษตรอินทรีย์ชุมชน"],
+    image: "/assets/hotel-grand.jpg",
+    mapsUrl: "https://maps.google.com/?q=Waeng+Yai+Khon+Kaen"
+  }
+];

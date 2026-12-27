@@ -1,0 +1,31 @@
+{
+  "auth": {
+    "providers": {
+      "anonymous": true,
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Thisiskkc",
+        "supportEmail": "lek.26015@gmail.com",
+        "authorizedRedirectUris": [
+          "https://thisiskkc-2026.firebaseapp.com/__/auth/handler",
+          "https://thisiskkc-2026.web.app",
+          "http://localhost:4173"
+        ]
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "public": "out",
+    "cleanUrls": true,
+    "trailingSlash": true,
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}
